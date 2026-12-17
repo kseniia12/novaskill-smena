@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NovaSkill — свой отдел или подрядчик</title>
+<style>
+  :root {
+    --bg: #efece4;
+    --ink: #1c1b17;
+    --muted: #5e594f;
+    --line: #d5cec0;
+    --paper: #f7f4ee;
+    --hot: #8d311c;
+    --ok: #1d5a3e;
+    --soft: #e4ddd0;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font: 16px/1.45 "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 28px 18px 72px; }
+  .top { display: flex; justify-content: space-between; gap: 16px; align-items: baseline; }
+  .brand { font-size: 13px; letter-spacing: .16em; text-transform: uppercase; }
+  .meta { color: var(--muted); font-size: 13px; text-align: right; }
+  h1 {
+    font-family: Georgia, "Times New Roman", serif;
+    font-weight: 500;
+    font-size: clamp(38px, 6vw, 64px);
+    line-height: .95;
+    letter-spacing: -.02em;
+    margin: 22px 0 12px;
+  }
+  .lead { max-width: 68ch; margin: 0; font-size: 18px; }
+  .sub { margin: 10px 0 0; font-size: 16px; }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 18px; }
+  button, input { font: inherit; color: inherit; }
+  button {
+    background: transparent;
+    border: 1px solid var(--ink);
+    border-radius: 999px;
+    padding: 8px 14px;
+    min-height: 40px;
+    cursor: pointer;
+  }
+  button.on, button.go { background: var(--ink); color: var(--paper); }
+  button.go { margin-left: auto; }
+  button:focus-visible, input:focus-visible { outline: 2px solid var(--hot); outline-offset: 2px; }
+  .band {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    background: var(--ink);
+    color: var(--paper);
+    margin-top: 22px;
+  }
+  .band div { padding: 14px 16px 16px; }
+  .band b {
+    display: block;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(28px, 4vw, 40px);
+    font-weight: 500;
+    letter-spacing: -.03em;
+    line-height: 1;
+  }
+  .band span { display: block; margin-top: 6px; font-size: 13px; opacity: .78; }
+  .note { margin: 10px 0 0; color: var(--muted); font-size: 14px; }
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; margin-top: 26px; }
+  .kpis > div { border-top: 1px solid var(--ink); padding-top: 8px; }
+  .kpis b {
+    display: block;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(26px, 3vw, 34px);
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -.03em;
+    line-height: 1;
+  }
+  .kpis span { display: block; margin-top: 6px; color: var(--muted); font-size: 13px; }
+  .panel {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    padding: 16px 16px 18px;
+    margin-top: 14px;
+  }
+  .panel h2 { margin: 0 0 4px; font-size: 15px; font-weight: 600; letter-spacing: .02em; }
+  .hint { margin: 0 0 12px; color: var(--muted); font-size: 13px; }
+  .shift { display: flex; align-items: center; gap: 10px; }
+  .shift button { width: 40px; padding: 0; border-radius: 8px; }
+  input[type="range"] { flex: 1; accent-color: var(--ink); min-width: 0; }
+  .shift-read { min-width: 148px; }
+  .shift-read b {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 28px;
+    font-weight: 500;
+    margin-right: 6px;
+  }
+  .tag {
+    font-style: normal;
+    font-size: 13px;
+    margin-left: 6px;
+    padding: 1px 8px;
+    border: 1px solid currentColor;
+    border-radius: 999px;
+  }
+  .tag.deficit { color: var(--hot); }
+  .tag.reserve { color: var(--ok); }
+  .cover { margin: 10px 0 0; font-size: 14px; }
+  .chart-row { display: grid; grid-template-columns: 92px 1fr 52px; gap: 8px; align-items: center; margin: 7px 0; }
+  .chart-row span { font-size: 14px; }
+  .track { background: var(--soft); height: 14px; }
+  .track i { display: block; height: 100%; background: #8a8376; }
+  .chart-row.sel .track i { background: var(--ink); }
+  .chart-row.sel span { font-weight: 600; }
+  .num { text-align: right; font-variant-numeric: tabular-nums; font-size: 14px; }
+  .split { display: grid; grid-template-columns: 1.15fr .85fr; gap: 14px; }
+  .modes { display: flex; gap: 8px; margin-bottom: 8px; }
+  .step { padding: 9px 0; border-bottom: 1px solid var(--line); }
+  .step .who { display: flex; justify-content: space-between; gap: 8px; }
+  .step .wide { height: 7px; background: var(--soft); margin-top: 6px; }
+  .step .wide i { display: block; height: 100%; background: var(--ink); }
+  .facts { margin: 0; padding: 0; list-style: none; }
+  .facts li { padding: 8px 0; border-bottom: 1px solid var(--line); }
+  .facts b { font-weight: 600; }
+  footer { margin-top: 22px; color: var(--muted); font-size: 13px; }
+  dialog { border: 0; padding: 0; background: transparent; max-width: min(560px, calc(100vw - 24px)); }
+  dialog::backdrop { background: rgba(22, 20, 16, .48); }
+  .modal { background: var(--paper); border: 1px solid var(--ink); padding: 20px 18px 16px; }
+  .modal h2 { font-family: Georgia, "Times New Roman", serif; font-weight: 500; font-size: 32px; margin: 0 0 8px; }
+  .modal p { margin: 0 0 10px; }
+  .modal .go { margin: 8px 0 0; }
+  @media (max-width: 800px) {
+    .top { flex-direction: column; gap: 4px; }
+    .meta { text-align: left; }
+    .band, .kpis { grid-template-columns: 1fr 1fr; }
+    .split { grid-template-columns: 1fr; }
+    button.go { margin-left: 0; }
+    .shift { flex-wrap: wrap; }
+    .shift-read { width: 100%; }
+  }
+  @media (max-width: 380px) {
+    .chart-row { grid-template-columns: 74px 1fr 40px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="brand">NovaSkill</div>
+    <div class="meta">расчёт для коммерческого директора<br>июнь — август 2026</div>
+  </div>
+
+  <h1>Свой отдел.<br>Смена на вечер.</h1>
+  <p class="lead">У подрядчика людей в смене больше, чем нужно по часам, а первый ответ всё равно приходит через 8 часов 40 минут. Свой отдел нужен из-за скорости и вечера, не потому что некого посадить на линию.</p>
+  <p class="sub" id="sub"></p>
+
+  <div class="toolbar">
+    <button type="button" data-month="jun">июнь</button>
+    <button type="button" data-month="jul">июль</button>
+    <button type="button" data-month="aug">август</button>
+    <button type="button" class="go" id="open">Показать рекомендацию</button>
+  </div>
+
+  <div class="band" id="band"></div>
+  <p class="note">Пик запуска в эти четыре цифры не входит. В такой день в среднем 420 новых контактов, разовый максимум 690, и держится это обычно два дня. По августовской норме на средний запуск нужно около 16 человек в смене. Это добор на два дня, а не постоянный штат.</p>
+
+  <div class="kpis" id="kpis"></div>
+
+  <section class="panel">
+    <h2>Сколько людей в смене</h2>
+    <p class="hint">У подрядчика в смене около 9. Дефицит — семи часов на человека не хватает на день. Резерв — запас больше 15%.</p>
+    <div class="shift">
+      <button type="button" id="minus" aria-label="На человека меньше">−</button>
+      <input id="range" type="range" min="3" max="16" value="9" aria-label="Менеджеров в смене">
+      <button type="button" id="plus" aria-label="На человека больше">+</button>
+      <div class="shift-read">
+        <b id="shift-n">9</b>
+        <span id="shift-load"></span>
+        <em id="shift-status" class="tag"></em>
+      </div>
+    </div>
+    <p class="cover" id="cover" aria-live="polite"></p>
+  </section>
+
+  <section class="panel">
+    <h2>Как рос поток</h2>
+    <p class="hint">Тёплые и горячие в день. Масштаб у них разный, иначе горячие пропадут на фоне тёплых.</p>
+    <div id="chart"></div>
+  </section>
+
+  <div class="split">
+    <section class="panel">
+      <h2>Воронка</h2>
+      <div class="modes">
+        <button type="button" data-funnel="warm">Тёплые контакты</button>
+        <button type="button" data-funnel="hot">Горячие заявки</button>
+      </div>
+      <div id="funnel"></div>
+    </section>
+    <section class="panel">
+      <h2>Как работает подрядчик сейчас</h2>
+      <p class="hint">Общий снимок, по месяцам не режется.</p>
+      <ul class="facts">
+        <li><b>12</b> менеджеров в штате, в смене в среднем <b>9,2</b></li>
+        <li><b>96</b> попыток звонка и <b>118</b> сообщений на человека в день</li>
+        <li><b>128</b> минут в телефоне, активность <b>6,2</b> часа</li>
+        <li>медиана первого касания <b>8 ч 40 мин</b></li>
+        <li><b>6%</b> получают ответ за 15 минут, <b>34%</b> за 3 часа</li>
+        <li>на <b>65%</b> сообщений сначала отвечает только автомат</li>
+        <li><b>64%</b> контактов приходят с 18:30 до 22:30, отдел работает <b>7</b> дней</li>
+      </ul>
+    </section>
+  </div>
+
+  <footer>NovaSkill — условная школа. Цифры за лето 2026, как в сводке CRM, телефонии и платформы курса. 48 часов полезной работы — это августовский поток. Июнь и июль пересчитаны от него по числу тёплых контактов. Человек даёт 7 полезных часов за смену.</footer>
+</div>
+
+<dialog id="rec">
+  <div class="modal">
+    <h2>Рекомендация</h2>
+    <div id="rec-body"></div>
+    <button type="button" class="go" id="close">Закрыть</button>
+  </div>
+</dialog>
+
+<script>
+var months = [
+  { id: "jun", title: "июнь", warm: 92, hot: 9 },
+  { id: "jul", title: "июль", warm: 127, hot: 14 },
+  { id: "aug", title: "август", warm: 176, hot: 18 }
+];
+var funnel = {
+  warm: [
+    { name: "начали диалог", of100: 64 },
+    { name: "заказ или предоплата", of100: 18 },
+    { name: "оплатили за 14 дней", of100: 7 }
+  ],
+  hot: [
+    { name: "начали диалог", of100: 82 },
+    { name: "заказ или предоплата", of100: 61 },
+    { name: "оплатили за 14 дней", of100: 43 }
+  ]
+};
+
+var monthId = "aug";
+var funnelId = "warm";
+var onShift = 9;
+
+function current() {
+  for (var i = 0; i < months.length; i++) if (months[i].id === monthId) return months[i];
+  return months[2];
+}
+
+function smart(n) {
+  var r = Math.round(n);
+  if (Math.abs(n - r) < 0.05) return String(r);
+  return n.toFixed(1).replace(".", ",");
+}
+
+function calc(m) {
+  var hours = 48 * m.warm / 176;
+  var perShift = hours / 7;
+  var at6 = hours / 6;
+  var base = Math.ceil(perShift * 7 / 5 - 1e-9);
+  var reserve = base + 2;
+  var hire6 = Math.ceil(at6 - 1e-9);
+  return { hours: hours, perShift: perShift, at6: at6, base: base, reserve: reserve, hire6: hire6 };
+}
+
+function statusOf(hours, n) {
+  var cap = n * 7;
+  if (cap + 0.05 < hours) return { id: "deficit", name: "дефицит" };
+  if (cap > hours * 1.15) return { id: "reserve", name: "резерв" };
+  return { id: "balance", name: "баланс" };
+}
+
+function paint() {
+  var m = current();
+  var c = calc(m);
+  var st = statusOf(c.hours, onShift);
+  var load = c.hours / onShift;
+
+  document.getElementById("sub").textContent =
+    "По " + where(m) + " это " + c.base + " " + people(c.base) + " на графике 5/2. Смену ставить с 18:30 до 22:30.";
+
+  document.getElementById("band").innerHTML =
+    cell(smart(c.perShift), "человек в смене") +
+    cell(String(c.hire6), Math.abs(c.at6 - c.hire6) < 0.05 ? "ставок на 6 сменах, ровно по часам" : "ставок на 6 сменах, по часам " + smart(c.at6)) +
+    cell(String(c.base), "база на 5/2, в смене около " + smart(c.base * 5 / 7)) +
+    cell(String(c.reserve), "если двое отсутствуют, в смене остаётся около " + smart((c.reserve - 2) * 5 / 7));
+
+  document.getElementById("kpis").innerHTML =
+    cell(String(m.warm), "тёплых контактов в день") +
+    cell(String(m.hot), "горячих заявок в день") +
+    cell(smart(m.warm / m.hot), "тёплых на одну горячую") +
+    cell(smart(c.hours), "часов полезной работы в день");
+
+  var buttons = document.querySelectorAll("[data-month]");
+  for (var i = 0; i < buttons.length; i++) {
+    buttons[i].className = buttons[i].getAttribute("data-month") === monthId ? "on" : "";
+  }
+  var modes = document.querySelectorAll("[data-funnel]");
+  for (var j = 0; j < modes.length; j++) {
+    modes[j].className = modes[j].getAttribute("data-funnel") === funnelId ? "on" : "";
+  }
+
+  document.getElementById("range").value = String(onShift);
+  document.getElementById("shift-n").textContent = String(onShift);
+  document.getElementById("shift-load").textContent = smart(load) + " ч на человека";
+  var tag = document.getElementById("shift-status");
+  tag.textContent = st.name;
+  tag.className = "tag " + st.id;
+  document.getElementById("cover").textContent =
+    "Смена закрывает " + smart(onShift * 7) + " ч из " + smart(c.hours) + " нужных.";
+
+  var chart = "";
+  chart += rowSet("тёплые", "warm", 176);
+  chart += rowSet("горячие", "hot", 18);
+  document.getElementById("chart").innerHTML = chart;
+
+  var steps = funnel[funnelId];
+  var base = funnelId === "warm" ? m.warm : m.hot;
+  var html = "";
+  for (var s = 0; s < steps.length; s++) {
+    var daily = Math.round(base * steps[s].of100 / 100);
+    html += '<div class="step"><div class="who"><span>' + steps[s].name + '</span><b>' +
+      steps[s].of100 + ' из 100 · ≈ ' + daily + ' в день</b></div><div class="wide"><i style="width:' +
+      steps[s].of100 + '%"></i></div></div>';
+  }
+  document.getElementById("funnel").innerHTML = html;
+
+  document.getElementById("rec-body").innerHTML =
+    "<p>По " + where(m) + " полезной работы около " + smart(c.hours) + " часов в день. В смене нужно около " +
+    smart(c.perShift) + ". На шести сменах в неделю выходит " + c.hire6 + " " +
+    people(c.hire6) + ", без запаса на больничный. На графике 5/2 — " + c.base + " " + people(c.base) +
+    ". Если закладывать, что двое одновременно отсутствуют, нужно " + c.reserve + " " + people(c.reserve) + ".</p>" +
+    "<p>Переходить на свой отдел стоит не из-за нехватки рук у подрядчика. В смене у него уже 9,2 человека, а медиана первого ответа 8 часов 40 минут. За 15 минут успевают 6%, за три часа — 34%. На 65% сообщений сначала отвечает автомат.</p>" +
+    "<p>64% контактов приходят с 18:30 до 22:30, и так все семь дней. Свою смену ставить на это окно. Средний день запуска — 420 контактов, разовый пик 690, длится такое обычно два дня. В постоянный штат этот всплеск не класть: на запуск добирать смены и оставлять короткий кусок аутсорса.</p>";
+}
+
+function where(m) {
+  if (m.id === "jun") return "июню";
+  if (m.id === "jul") return "июлю";
+  return "августу";
+}
+
+function people(n) {
+  var n10 = n % 10;
+  var n100 = n % 100;
+  if (n10 === 1 && n100 !== 11) return "человек";
+  if (n10 >= 2 && n10 <= 4 && (n100 < 12 || n100 > 14)) return "человека";
+  return "человек";
+}
+
+function cell(value, label) {
+  return "<div><b>" + value + "</b><span>" + label + "</span></div>";
+}
+
+function rowSet(title, key, max) {
+  var html = "";
+  for (var i = 0; i < months.length; i++) {
+    var m = months[i];
+    var v = m[key];
+    var sel = m.id === monthId ? " sel" : "";
+    html += '<div class="chart-row' + sel + '"><span>' + m.title + '</span><div class="track"><i style="width:' +
+      (v / max * 100) + '%"></i></div><div class="num">' + v + '</div></div>';
+  }
+  return '<div style="margin-bottom:12px"><div class="hint" style="margin-bottom:4px">' + title + '</div>' + html + '</div>';
+}
+
+document.querySelector(".toolbar").addEventListener("click", function (e) {
+  var id = e.target.getAttribute && e.target.getAttribute("data-month");
+  if (!id) return;
+  monthId = id;
+  paint();
+});
+
+document.querySelector(".modes").addEventListener("click", function (e) {
+  var id = e.target.getAttribute && e.target.getAttribute("data-funnel");
+  if (!id) return;
+  funnelId = id;
+  paint();
+});
+
+document.getElementById("range").addEventListener("input", function (e) {
+  onShift = Number(e.target.value);
+  paint();
+});
+
+document.getElementById("minus").addEventListener("click", function () {
+  if (onShift > 3) onShift -= 1;
+  paint();
+});
+
+document.getElementById("plus").addEventListener("click", function () {
+  if (onShift < 16) onShift += 1;
+  paint();
+});
+
+var dlg = document.getElementById("rec");
+document.getElementById("open").addEventListener("click", function () {
+  paint();
+  dlg.showModal();
+});
+document.getElementById("close").addEventListener("click", function () {
+  dlg.close();
+});
+dlg.addEventListener("click", function (e) {
+  if (e.target === dlg) dlg.close();
+});
+
+paint();
+</script>
+</body>
+</html>
